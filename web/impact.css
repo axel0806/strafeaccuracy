@@ -14,7 +14,7 @@ footer.wrap {
   background: var(--muted);
 }
 #release[data-current="true"]::before {
-  background: #52d69c;
+  background: var(--perfect-color);
 }
 #release[data-current="false"]::before {
   background: var(--orange);

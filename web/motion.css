@@ -22,7 +22,7 @@
 .switch button { white-space: nowrap }
 .switch button:not([aria-pressed=true]):hover { background-color: #ffffff08 }
 #export.exported {
-  color: #62e2aa;
+  color: var(--perfect-color);
   background: #13271f;
   border-color: #295840;
 }
@@ -93,5 +93,5 @@
   to { stroke-dasharray: 16; stroke-dashoffset: 0 }
 }
 @keyframes keypress {
-  36% { transform: translateY(2px); color: var(--orange); box-shadow: 0 0 #25262a }
+  36% { transform: translateY(2px); color: var(--orange); box-shadow: 0 0 var(--track) }
 }

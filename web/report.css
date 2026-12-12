@@ -259,13 +259,13 @@ details summary:hover {
   grid-template-columns: 19px 1fr 72px;
   align-items: center;
   gap: 9px;
-  color: #edb45f;
+  color: var(--gap-color);
   font-size: 12px;
   font-weight: 650;
   letter-spacing: 0;
 }
 .side-value[data-team=CT] {
-  color: #7ab6ff;
+  color: #80b8f5;
 }
 .side-value b {
   font-weight: 550;
@@ -305,7 +305,7 @@ details summary:hover {
 .rifle-bars .track {
   height: 9px;
   margin: 10px 0;
-  color: #ff9967;
+  color: var(--orange);
 }
 .rifle-bars > div + div .track {
   color: var(--perfect-color);
