@@ -1,0 +1,6 @@
+.taste-skill/
+node_modules/
+*.exe
+*.dem
+*.dem.zst
+*.dem.gz

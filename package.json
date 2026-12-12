@@ -1,0 +1,10 @@
+{
+  "name": "strafeaccuracy",
+  "private": true,
+  "scripts": {
+    "start": "go run .",
+    "dev": "go run .",
+    "build": "go build -o strafeaccuracy.exe .",
+    "test": "go test ./... && node --test stats.test.mjs"
+  }
+}

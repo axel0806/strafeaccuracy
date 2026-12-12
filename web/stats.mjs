@@ -1,0 +1,50 @@
+﻿export const rate = (n, total) =>
+  total ? ((100 * n) / total).toFixed(1) + '%' : '—'
+export const ms = (n) =>
+  n == null
+    ? '—'
+    : (n < 0 ? '−' : n > 0 ? '+' : '') + Math.abs(n).toFixed(1) + ' ms'
+export function stats(swaps) {
+  const values = swaps.map((s) => s.MS).sort((a, b) => a - b)
+  const n = values.length,
+    mid = Math.floor(n / 2)
+  const median = n ? (values[mid] + values[Math.floor((n - 1) / 2)]) / 2 : null
+  const bins = [0, 0, 0, 0, 0]
+  for (const x of values)
+    bins[x < -64 ? 4 : x < -36 ? 3 : x < -16 ? 2 : x <= 16 ? 0 : 1]++
+  const counts = [bins[0], bins[2] + bins[3] + bins[4], bins[1]]
+  return {
+    n,
+    median,
+    counts,
+    pct: counts.map((v) => rate(v, n)),
+    held: bins.slice(2).map((v) => rate(v, n)),
+  }
+}
+
+// Deterministic illustrative data, never written to match history.
+export function example() {
+  const Swaps = []
+  for (const [Direction, perfect, overlap, gap] of [
+    ['AD', 241, 75, 12],
+    ['DA', 213, 88, 13],
+  ]) {
+    const times = []
+    for (let i = 0; i < perfect; i++)
+      times.push(-15.9 + 31.8 * (i / perfect) ** 1.55)
+    for (let i = 0; i < overlap; i++) times.push(-17 - (i % 28) ** 1.2)
+    for (let i = 0; i < gap; i++) times.push(18 + i * 3)
+    times.forEach((MS, i) =>
+      Swaps.push({
+        Direction,
+        MS,
+        Round: 1 + ((i * 13 + Math.floor(i / 17)) % 22),
+      }),
+    )
+  }
+  return {
+    Map: 'de_mirage',
+    Rounds: 22,
+    Players: [{ Name: 'Example', Swaps, Openings: 48, Moving: 7, Hits: 20 }],
+  }
+}

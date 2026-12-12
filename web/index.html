@@ -1,0 +1,57 @@
+﻿<!doctype html>
+<html lang="en" data-type="software">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="site-kind" content="software" />
+    <meta name="page-type" content="software" />
+    <meta
+      name="description"
+      content="Analyze A and D key timing in your CS2 match demos. See overlap, gaps and perfect counter-strafes by direction and round."
+    />
+    <meta name="theme-color" content="#0c0d0f" />
+    <title>StrafeFinder — CS2 Counter-Strafe Analyzer</title>
+    <link rel="icon" href="mark.svg" />
+    <link
+      rel="preload"
+      href="inter.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <div class="wrap">
+        <a href="#analyzer" class="brand"
+          ><img src="mark.svg" alt="" />StrafeFinder</a
+        >
+        <nav>
+          <a href="#analyzer">Analyzer</a><a href="#history">History</a
+          ><a href="#pros">Pro settings</a>
+        </nav>
+        <button id="help" class="outline">
+          <i data-icon="help"></i>How it works
+        </button>
+      </div>
+    </header>
+    <main id="content" class="wrap"></main>
+    <footer class="wrap">
+      <span>StrafeFinder</span><span>Independent CS2 analysis tool</span
+      ><button id="privacy"><i data-icon="shield"></i>Privacy</button>
+    </footer>
+    <dialog>
+      <div class="dialogHead">
+        <h2></h2>
+        <button aria-label="Close dialog" id="close">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <input id="file" type="file" accept=".dem,.zst,.gz" hidden />
+  </body>
+</html>
