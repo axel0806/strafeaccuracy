@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"compress/gzip"
 	"errors"
+	"github.com/axel0806/openrating"
 	"github.com/klauspost/compress/zstd"
 	demo "github.com/markus-wa/demoinfocs-golang/v5/pkg/demoinfocs"
 	"github.com/markus-wa/demoinfocs-golang/v5/pkg/demoinfocs/common"
@@ -15,11 +16,14 @@ import (
 )
 
 type Report struct {
-	Map     string
-	Rounds  int
-	Players []*Player
+	OpenRatingVersion string
+	RatingIssue       string `json:",omitempty"`
+	Map               string
+	Rounds            int
+	Players           []*Player
 }
 type Player struct {
+	OpenRating             *openrating.Splits `json:",omitempty"`
 	Name                   string
 	Swaps                  []Swap
 	Openings, Moving, Hits int
@@ -85,6 +89,7 @@ func analyze(src io.Reader) (*Report, error) {
 	config.MsgQueueBufferSize = 0
 	parser := demo.NewParserWithConfig(stream, config)
 	defer parser.Close()
+	rating := collectRating(parser)
 	result := &Report{}
 	players := map[uint64]*Player{}
 	slots := map[int]*common.Player{}
@@ -187,6 +192,7 @@ func analyze(src io.Reader) (*Report, error) {
 		return nil, errors.New("Could not read the entire demo. Check that the download is complete.")
 	}
 	result.Rounds = gs.TotalRoundsPlayed()
+	rating.apply(result, players)
 	for _, p := range players {
 		if len(p.Swaps) > 0 {
 			result.Players = append(result.Players, p)

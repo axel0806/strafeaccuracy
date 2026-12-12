@@ -3,6 +3,7 @@ module strafeaccuracy
 go 1.26.7
 
 require (
+	github.com/axel0806/openrating v1.0.0
 	github.com/klauspost/compress v1.20.5
 	github.com/markus-wa/demoinfocs-golang/v5 v5.3.0
 	google.golang.org/protobuf v1.36.11

@@ -1,3 +1,4 @@
+import { releaseLabel, impactValues } from './rating.mjs'
 import { stats, example, rate, ms, distribution } from './stats.mjs'
 const $ = (s) => document.querySelector(s)
 const main = $('main'),
@@ -45,6 +46,20 @@ const mapName = (r) =>
     r.Map?.replace(/^de_/, '').replace(/^./, (s) => s.toUpperCase()) ||
       'Unknown map',
   )
+async function checkOpenRating() {
+  const link = $('#release')
+  try {
+    const res = await fetch('/api/openrating')
+    if (!res.ok) throw Error()
+    const status = await res.json()
+    link.textContent = releaseLabel(status)
+    if (status.latest)
+      link.dataset.current = String(status.installed === status.latest)
+  } catch {
+    link.textContent = 'OpenRating releases'
+  }
+}
+checkOpenRating()
 const sample = example()
 let history = []
 try {
@@ -76,7 +91,7 @@ $('#help').onclick = () => modal('How it works', help)
 $('#privacy').onclick = () =>
   modal(
     'Your data',
-    `<p>This local app processes replays on this computer. The parser reads the file without saving a copy. No Steam sign-in is required.</p><p>History stores the last 10 reports in this browser, including player names, timings and file names. You can remove individual reports from History.</p>`,
+    `<p>This local app processes replays on this computer. The parser reads the file without saving a copy. No Steam sign-in is required.</p><p>The app checks GitHub once per server session for the latest OpenRating release. This request contains no match or player data. Set STRAFEACCURACY_OFFLINE=1 before starting to disable it.</p><p>History stores the last 10 reports in this browser, including player names, timings and file names. You can remove individual reports from History.</p>`,
   )
 const labels = ['Perfect', 'Overlap', 'Gap'],
   colors = ['green', 'red', 'gold']
@@ -238,6 +253,42 @@ function setupChart(swaps) {
   )
   draw('')
 }
+function impact(r, player) {
+  if (!player.OpenRating) {
+    const reason = r.RatingIssue || 'Analyze the original demo again to add OpenRating estimates.'
+    return `<p>OpenRating unavailable. ${esc(reason)}</p>`
+  }
+  const scores = player.OpenRating
+  const sides = ['All', 'T', 'CT'].filter((key) => scores[key]?.Rounds)
+  return `<section class="panel timing impact">
+    <div class="row"><h2>Match impact <small>OpenRating ${esc(r.OpenRatingVersion)}</small></h2>
+      <div role="group" aria-label="Filter match impact by side" class="switch">
+      ${sides.map((key) => `<button data-side="${key}">${key}</button>`).join('')}
+      </div>
+    </div>
+    <div id="impact-values" aria-live="polite"></div>
+  </section>`
+}
+
+function setupImpact(scores, sampleReport) {
+  if (!scores) return
+  const buttons = main.querySelectorAll('[data-side]')
+  function draw(side) {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.side === side)))
+    const score = scores[side]
+    const values = impactValues(score)
+    const tone = score.Swing > 0 ? 'green' : score.Swing < 0 ? 'red' : ''
+    $('#impact-values').innerHTML = `<dl>
+      <div><dt>Rating</dt><dd>${values.rating}</dd></div>
+      <div><dt>Round Swing</dt><dd class="${tone}">${values.swing}</dd></div>
+      <div><dt>KAST</dt><dd>${values.kast}</dd></div>
+    </dl>
+    <p>${sampleReport ? 'Illustrative data' : 'Independent estimates'} for ${Number(score.Rounds)} rounds. Swing is measured in percentage points per round. ${values.range ? values.range + '.' : ''}</p>`
+  }
+  buttons.forEach((b) => (b.onclick = () => draw(b.dataset.side)))
+  draw('All')
+}
+
 function report(r) {
   const p = r.Players[r.index || 0]
   const rounds = Array.from(new Set(p.Swaps.map((x) => x.Round))).sort(
@@ -251,6 +302,7 @@ function report(r) {
  <div class="row heading"><h1>${mapName(r)} <small>${r.Rounds} rounds</small></h1>
  <div class="tools">${r === sample ? '' : '<select aria-label="Player">' + options + '</select>'}<button class="outline" id="export">${icon('download')}Export CSV</button></div></div>
  ${panel(p)}
+ ${impact(r, p)}
  <div class="panel timing">
  <div class="row"><h2>Swap timing <small>ms</small></h2>
  <div role="group" aria-label="Filter timing by direction" class="switch">
@@ -288,6 +340,7 @@ function report(r) {
  )}
  <p>Negative times indicate overlap. Positive times indicate a gap. Swaps within ±16 ms count as perfect.</p>
  <a href="#analyzer" class="primary">Analyze another demo</a></section>`
+  setupImpact(p.OpenRating, r === sample)
   setupChart(p.Swaps)
   if ($('select'))
     $('select').onchange = (e) => {
@@ -318,12 +371,13 @@ function past() {
   main.innerHTML = `<section class="page"><div class="eyebrow">Saved on this device</div><div class="row heading"><h1>History</h1><a class="primary" href="#analyzer">Analyze demo</a></div>${
     history.length
       ? table(
-          ['Match', 'Player', ...columns, ''],
+          ['Match', 'Player', 'Rating', ...columns, ''],
           history.map((r) => {
             const p = r.Players[r.index]
             return [
               `<a href="#report/${r.id}" title="${esc(r.file)}">${mapName(r)} · ${new Date(r.id).toLocaleDateString()}</a>`,
               esc(p.Name),
+              p.OpenRating?.All.Rating.toFixed(2) ?? '\u2014',
               ...summary(stats(p.Swaps)),
               `<button data-remove="${r.id}" aria-label="Remove ${mapName(r)} report">${icon('close')}</button>`,
             ]

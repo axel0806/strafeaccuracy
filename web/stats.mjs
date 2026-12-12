@@ -59,6 +59,14 @@ export function example() {
   return {
     Map: 'de_mirage',
     Rounds: 22,
-    Players: [{ Name: 'Example', Swaps, Openings: 48, Moving: 7, Hits: 20 }],
+    OpenRatingVersion: '1.0.0',
+    Players: [{
+      Name: 'Example', Swaps, Openings: 48, Moving: 7, Hits: 20,
+      OpenRating: {
+        All: { Rounds: 22, Rating: 1.18, Swing: 2.45, KAST: 77.27, MinKAST: 77.27, MaxKAST: 81.82 },
+        T: { Rounds: 12, Rating: 1.38, Swing: 5.2, KAST: 83.33, MinKAST: 83.33, MaxKAST: 91.67 },
+        CT: { Rounds: 10, Rating: 0.94, Swing: -0.85, KAST: 70, MinKAST: 70, MaxKAST: 70 },
+      },
+    }],
   }
 }

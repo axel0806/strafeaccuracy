@@ -34,6 +34,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.Handle("GET /", http.FileServerFS(root))
 	mux.HandleFunc("POST /api/analyze", upload)
+	mux.HandleFunc("GET /api/openrating", openRatingStatus())
 	addr := "127.0.0.1:" + port
 	fmt.Println("StrafeAccuracy running at http://" + addr)
 	server := &http.Server{Addr: addr, Handler: http.NewCrossOriginProtection().Handler(mux), ReadHeaderTimeout: 10 * time.Second}

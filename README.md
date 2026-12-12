@@ -22,6 +22,16 @@ Open [127.0.0.1:5173](http://127.0.0.1:5173). Leave the terminal running while y
 
 **Try it without a demo** by opening [the sample report](http://127.0.0.1:5173/#sample) on the running app. Its synthetic data stays out of your match history.
 
+## OpenRating 1.0
+
+StrafeAccuracy includes [OpenRating 1.0](https://github.com/axel0806/openrating/releases/tag/v1.0.0) in the executable. No separate installation, Python environment or account is required. The analyzer calculates movement and player scores in one local pass.
+
+In **Match impact**, switch between **All**, **T** and **CT** for the selected player. Rating estimates overall performance. Round Swing estimates the change in win probability credited to the player in percentage points per round. KAST is the percentage of rounds with a kill, assist, survival or traded death. A range appears when trade timing could change the result. These are [independent estimates](https://github.com/axel0806/openrating/blob/v1.0.0/SWING.md).
+
+Scoring requires every round and a stable 5v5 lineup. Other demos can still show movement results. Reanalyze older demos to add scores to History.
+
+The footer shows the embedded version and checks the latest public GitHub release once per server session. This check sends no replay, player or report data. It never installs updates. If GitHub is unreachable, analysis still runs locally. Set `STRAFEACCURACY_OFFLINE=1` before starting to disable the check. The command-line parser always runs offline.
+
 ## Analyze a match
 
 1. Download a CS2 server replay that includes player commands, such as a compatible FACEIT demo. Drop a `.dem`, `.dem.zst` or `.dem.gz` file onto the analyzer. Compressed files work as-is.
