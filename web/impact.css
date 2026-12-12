@@ -17,7 +17,7 @@ footer.wrap {
   background: var(--perfect-color);
 }
 #release[data-current="false"]::before {
-  background: var(--orange);
+  background: var(--accent);
 }
 .impact .row {
   align-items: center;

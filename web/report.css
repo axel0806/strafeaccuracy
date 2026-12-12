@@ -45,11 +45,8 @@
   width: 8px;
   height: 8px;
   border-radius: 2px;
-  background: currentColor;
+  background: var(--fill);
 }
-.round-readout .green i { color: var(--perfect-color) }
-.round-readout .red i { color: var(--overlap-color) }
-.round-readout .gold i { color: var(--gap-color) }
 .round-readout strong {
   font-weight: 610;
   color: white;
@@ -104,7 +101,7 @@
   background: repeating-linear-gradient(135deg,var(--track) 0 3px,transparent 3px 7px);
 }
 .stack i {
-  background: currentColor;
+  background: var(--fill);
 }
 #round-bars:has([aria-pressed=true]) .round:not(:hover,[aria-pressed=true],:focus-visible) .stack {
   opacity: .46;
@@ -113,7 +110,7 @@
   box-shadow: 0 0 0 1px var(--bg), 0 0 0 2px white;
 }
 .round[aria-pressed=true] {
-  color: var(--orange);
+  color: var(--accent);
   font-weight: 750;
 }
 .plot-title, .plot-footer {
@@ -149,11 +146,10 @@
   margin-bottom: 4px;
 }
 .bucket i {
-  background: currentColor;
+  background: var(--fill);
   flex-shrink: 0;
   width: 65%;
   max-width: 44px;
-  opacity: .9;
   border-radius: 3px 3px 0 0;
 }
 .bucket small {
@@ -179,7 +175,7 @@
   margin-left: 14px;
 }
 #clear-round {
-  color: var(--orange);
+  color: var(--accent);
   min-height: 34px;
 }
 #clear-round[hidden] { display: none }
@@ -207,7 +203,7 @@ details summary::before {
 }
 details[open] summary::before { transform: translateY(-2px) rotate(45deg) }
 details summary:hover {
-  color: var(--orange);
+  color: var(--accent);
 }
 .notice {
   display: flex;
@@ -265,8 +261,10 @@ details summary:hover {
   letter-spacing: 0;
 }
 .side-value[data-team=CT] {
-  color: #80b8f5;
+  color: #77a8ed;
 }
+.side-value .track { color: var(--gap-fill) }
+.side-value[data-team=CT] .track { color: #437fc8 }
 .side-value b {
   font-weight: 550;
   color: #e0e5ee;
@@ -305,10 +303,10 @@ details summary:hover {
 .rifle-bars .track {
   height: 9px;
   margin: 10px 0;
-  color: var(--orange);
+  color: var(--gap-fill);
 }
 .rifle-bars > div + div .track {
-  color: var(--perfect-color);
+  color: var(--perfect-fill);
 }
 .rifle h2 small, .rifle-bars small {
   font-size: 13px;
@@ -431,5 +429,5 @@ details summary:hover {
   border-radius: 2px;
 }
 .history-bar i {
-  background: currentColor;
+  background: var(--fill);
 }

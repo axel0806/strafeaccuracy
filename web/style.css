@@ -14,10 +14,15 @@
   --control-border: #343e49;
   --text: #edf1f5;
   --muted: #a4afbd;
-  --orange: #f59b63;
-  --perfect-color: #67c3a6;
-  --overlap-color: #eb8580;
-  --gap-color: #e2b76b;
+  --accent: #df941c;
+  --accent-hover: #efa830;
+  /* Small labels need more contrast on dark panels than the chart fills. */
+  --perfect-fill: #22824a;
+  --overlap-fill: #bf3e39;
+  --gap-fill: #cc8515;
+  --perfect-color: #43b76d;
+  --overlap-color: #ec6059;
+  --gap-color: #e6a32d;
 }
 * {
   box-sizing: border-box;
@@ -29,7 +34,7 @@ body {
   min-height: 100svh;
   margin: 0;
   background:
-    radial-gradient(ellipse 52% 420px at 85% 50px, #d97b3414, transparent),
+    radial-gradient(ellipse 52% 420px at 85% 50px, #b6781114, transparent),
     radial-gradient(ellipse 60% 560px at 0 0, #375e881f, transparent),
     radial-gradient(ellipse 70% 500px at 95% 100%, #305d861c, transparent),
     var(--bg);
@@ -48,7 +53,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 42% 440px at 83% 45px, #ff985634, transparent),
+    radial-gradient(ellipse 42% 440px at 83% 45px, #df941c34, transparent),
     linear-gradient(110deg, #93b3da3b, #93b3da0c 20%, #93b3da0a 48%, #93b3da27);
   mask: url(terrain.svg) center top / 1440px 960px repeat;
 }
@@ -90,10 +95,10 @@ a {
 }
 button:hover,
 a:hover {
-  color: var(--orange);
+  color: var(--accent);
 }
 :focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 .skip {
@@ -163,7 +168,7 @@ nav a:after {
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--orange);
+  background: var(--accent);
 }
 nav .active:after { transform: scaleX(1) }
 .outline,
@@ -190,13 +195,13 @@ select {
   width: 17px;
 }
 .primary {
-  background: var(--orange);
-  color: #22150c;
+  background: var(--accent);
+  color: #181106;
   font-weight: 590;
   padding: 0 21px;
 }
 .primary:hover {
-  background: #ffaf7a;
+  background: var(--accent-hover);
   color: #160e08;
 }
 .analyzer {
@@ -251,8 +256,8 @@ p {
   background-color: var(--raised);
 }
 #drop.over {
-  border-color: var(--orange);
-  background-color: #211911;
+  border-color: var(--accent);
+  background-color: #211b10;
 }
 .uploadIcon {
   display: flex;
@@ -310,7 +315,7 @@ h2 {
   font-weight: 600;
 }
 h2 svg {
-  color: var(--orange);
+  color: var(--accent);
   width: 23px;
   height: 23px;
 }
@@ -323,7 +328,7 @@ h2 svg {
 #help svg { width: 16px }
 #help:hover { color: white }
 .more:hover {
-  color: var(--orange);
+  color: var(--accent);
 }
 .more svg {
   width: 17px;
@@ -343,12 +348,15 @@ i {
   align-items: center;
 }
 .green {
+  --fill: var(--perfect-fill);
   color: var(--perfect-color);
 }
 .red {
+  --fill: var(--overlap-fill);
   color: var(--overlap-color);
 }
 .gold {
+  --fill: var(--gap-fill);
   color: var(--gap-color);
 }
 .breakdown {
@@ -397,25 +405,15 @@ h3 {
   font-weight: 680;
   display: grid;
   place-items: center;
-  background: currentColor;
+  background: var(--fill);
+  color: white;
   container-type: inline-size;
 }
 .bar span b { font-weight: inherit }
 @container (max-width: 47px) {
   .bar span b { display: none }
 }
-.bar span.green {
-  background: var(--perfect-color);
-  color: #0b271c;
-}
-.bar span.red {
-  background: var(--overlap-color);
-  color: #321312;
-}
-.bar span.gold {
-  background: var(--gap-color);
-  color: #261c0b;
-}
+.bar span.gold { color: #181106 }
 .barrow small {
   min-width: 76px;
   text-align: right;
@@ -506,18 +504,18 @@ dialog::backdrop {
 }
 .match-meta svg, .file-info svg {
   flex-shrink: 0;
-  color: var(--orange);
+  color: var(--accent);
 }
 .actions { justify-content: flex-end }
-#remove { background: #ff7b71 }
-#remove:hover { background: #ffa096 }
+#remove { background: var(--overlap-fill); color: white }
+#remove:hover { background: #cb433d }
 .file-info small { margin-left: auto; white-space: nowrap }
 #elapsed { font-variant-numeric: tabular-nums }
 progress {
   width: 100%;
   height: 6px;
   margin: 20px 0 6px;
-  accent-color: var(--orange);
+  accent-color: var(--accent);
 }
 .search {
   background: var(--bg);
@@ -528,8 +526,8 @@ progress {
   color: var(--muted);
 }
 .search:focus-within {
-  border-color: var(--orange);
-  box-shadow: 0 0 0 3px #f59b631a;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #df941c24;
 }
 .search input {
   background: none;
@@ -565,7 +563,7 @@ progress {
   background: #ffffff08;
 }
 .player svg { color: #858994; width: 16px }
-.player:hover svg { color: var(--orange) }
+.player:hover svg { color: var(--accent) }
 .player-name small { margin-top: 2px }
 .player-score {
   color: #dedfe4;
@@ -710,10 +708,10 @@ tbody tr:hover {
   font-size: 18px;
   font-weight: 660;
 }
-.match-name svg { width: 16px; color: var(--orange); flex-shrink: 0 }
+.match-name svg { width: 16px; color: var(--accent); flex-shrink: 0 }
 .match-name small { font-size: 12px; margin-top: 3px }
 .match-name, .owner { overflow-wrap: anywhere }
-.match-link:is(:hover,:focus-visible) .match-name b { color: var(--orange) }
+.match-link:is(:hover,:focus-visible) .match-name b { color: var(--accent) }
 .metric {
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -725,7 +723,7 @@ tbody tr:hover {
   color: var(--muted);
   border-radius: 8px;
 }
-.match button:hover { color: var(--overlap-color); background: #eb858015 }
+.match button:hover { color: var(--overlap-color); background: #bf3e3924 }
 .match button svg, .history-note svg { width: 17px }
 .page .history-note {
   display: flex;
@@ -886,9 +884,9 @@ tbody tr:hover {
     margin-bottom: 20px;
   }
 }
-.dashboard[data-highlight=green] .ring { --early: #512c2c; --late: #514027 }
-.dashboard[data-highlight=red] .ring { --good: #1d443b; --late: #514027 }
-.dashboard[data-highlight=gold] .ring { --good: #1d443b; --early: #512c2c }
+.dashboard[data-highlight=green] .ring { --early: #482324; --late: #463519 }
+.dashboard[data-highlight=red] .ring { --good: #153924; --late: #463519 }
+.dashboard[data-highlight=gold] .ring { --good: #153924; --early: #482324 }
 .ring.unavailable { background: var(--track) }
 .dashboard[data-highlight=green] .bar span:not(.green),
 .dashboard[data-highlight=red] .bar span:not(.red),
@@ -946,9 +944,9 @@ button[data-remove] {
   background: var(--line);
 }
 .ring {
-  --good: var(--perfect-color);
-  --early: var(--overlap-color);
-  --late: var(--gap-color);
+  --good: var(--perfect-fill);
+  --early: var(--overlap-fill);
+  --late: var(--gap-fill);
   display: grid;
   place-items: center;
   width: clamp(112px, 9.5vw, 130px);
@@ -1009,7 +1007,7 @@ button[data-remove] {
   height: 9px;
   width: 9px;
   border-radius: 3px;
-  background: currentColor;
+  background: var(--fill);
 }
 .summary {
   font-size: 13px;
@@ -1048,7 +1046,7 @@ button[data-remove] {
   margin-bottom: 6px;
 }
 main:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 @media (min-width: 941px) and (max-width: 1120px) {
@@ -1189,7 +1187,7 @@ main:focus-visible {
   color: white;
 }
 .switch button:hover {
-  color: var(--orange);
+  color: var(--accent);
 }
 #histogram,
 .axis {
@@ -1221,12 +1219,11 @@ main:focus-visible {
 .bucket i {
   width: 75%;
   max-width: 92px;
-  background: currentColor;
+  background: var(--fill);
   border-radius: 5px 5px 0 0;
-  opacity: 0.86;
 }
 .bucket:hover i {
-  opacity: 1;
+  filter: brightness(1.1);
 }
 .bucket small {
   width: 100%;

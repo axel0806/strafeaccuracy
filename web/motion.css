@@ -23,8 +23,8 @@
 .switch button:not([aria-pressed=true]):hover { background-color: #ffffff08 }
 #export.exported {
   color: var(--perfect-color);
-  background: #13271f;
-  border-color: #295840;
+  background: #11261a;
+  border-color: #245236;
 }
 :where(button, a, summary) { touch-action: manipulation }
 
@@ -47,7 +47,7 @@
     transition-duration: 65ms;
     transition-timing-function: ease-out;
   }
-  .primary:active { box-shadow: inset 0 2px 5px #5a19002e }
+  .primary:active { box-shadow: inset 0 2px 5px #552c002e }
   .match, .match-name b, .side-value b, .side-value .track i {
     transition: opacity 180ms, background-color 160ms, color 150ms;
   }
@@ -73,7 +73,7 @@
   .primary:hover:not(:active), .outline:hover:not(:active) { translate: 0 -1px }
   .more:hover svg,
   .match-link:hover .match-name svg, .player:hover svg { transform: translateX(3px) }
-  #drop:hover .uploadIcon { color: var(--orange) }
+  #drop:hover .uploadIcon { color: var(--accent) }
   #drop:hover .uploadIcon path:first-child, .primary:hover [data-glyph=upload] path:first-child {
     transform: translateY(-2.5px);
   }
@@ -93,5 +93,5 @@
   to { stroke-dasharray: 16; stroke-dashoffset: 0 }
 }
 @keyframes keypress {
-  36% { transform: translateY(2px); color: var(--orange); box-shadow: 0 0 var(--track) }
+  36% { transform: translateY(2px); color: var(--accent); box-shadow: 0 0 var(--track) }
 }
