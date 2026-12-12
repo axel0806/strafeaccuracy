@@ -10,7 +10,7 @@ The parser runs on your computer. No Steam login or remote upload is required.
 
 ## Run locally
 
-Install [Go](https://go.dev/dl/) 1.26.7 or later and Git. The first run downloads the Go dependencies. The interface, fonts and artwork are embedded in the executable.
+Install [Go](https://go.dev/dl/) 1.26.7 or later and Git. The first run downloads the Go dependencies. The interface, font and artwork are embedded in the executable.
 
 ```sh
 git clone https://github.com/axel0806/strafeaccuracy.git
@@ -99,4 +99,4 @@ When [reporting a bug](https://github.com/axel0806/strafeaccuracy/issues), inclu
 
 ## Credits
 
-The interface uses [Inter](web/Inter-LICENSE.txt) and [Barlow Condensed](web/Barlow-LICENSE.txt) under the SIL Open Font License, with generated keycap artwork. StrafeAccuracy is an independent project with no affiliation to Valve, FACEIT or StrafeFinder.
+The interface uses [Inter](web/Inter-LICENSE.txt) under the SIL Open Font License. StrafeAccuracy is an independent project with no affiliation to Valve, FACEIT or StrafeFinder.

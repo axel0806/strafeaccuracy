@@ -18,10 +18,7 @@ const paths = {
   folder: '<path d="M3 19V5q0-2 2-2h5l3 3h6q2 0 2 2v2M3 19l3-9h16l-3 10H4Z"/>',
   shield:
     '<path d="M12 2q4 3 9 3v6q0 7-9 11Q3 18 3 11V5q5 0 9-3Zm-4 9 3 3 5-5"/>',
-  chart: '<path d="M4 20v-6m7 6V4m7 16V9" stroke-width="3"/>',
   arrow: '<path d="M3 12h17m-7-7 7 7-7 7"/>',
-  target:
-    '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>',
   clock:
     '<circle cx="12" cy="13" r="8"/><path d="M10 2h4m-2 3V2m0 11 3-4m3-2 2-2"/>',
   swap: '<path d="M2 7h19l-5-5m6 15H3l5 5"/>',
@@ -185,14 +182,17 @@ function setupOverview() {
 const homeTitle = document.title
 function home() {
   document.title = homeTitle
-  main.innerHTML = `<section class="hero" data-enter>
- <div class="art"><div class="grid"></div><img src="keys.webp" fetchpriority="high" alt=""><b></b><b></b><b></b><b></b></div>
- <div class="intro"><div class="eyebrow">Counter-Strike 2</div>
- <h1>Counter-strafe<br><span>analyzer</span></h1>
- <p>See how precisely you switch between A and D, down to the millisecond. Compare both directions round by round.</p>
- <div id="drop"><div class="uploadIcon">${icon('upload')}</div><div class="drop-label"><strong>Drop your demo here</strong><small id="formats">.dem, .dem.zst or .dem.gz <span>·</span> Up to 450 MB</small></div><button class="primary" id="browse" aria-describedby="formats">Choose demo ${icon('arrow')}</button></div>
- <button class="local">${icon('shield')}Your demo stays on this device</button></div></section>
- <section class="sample"><div class="row"><h2>${icon('chart')}Sample report <small class="map">${icon('pin')} Mirage · 22 rounds</small></h2><a href="#sample" class="more">View full report ${icon('arrow')}</a></div>
+  main.innerHTML = `<section class="analyzer">
+ <h1>Counter-strafe analyzer</h1>
+ <p>Check how often your A and D presses overlap or leave a gap in a CS2 match.</p>
+ <div id="drop">
+   <div class="uploadIcon">${icon('upload')}</div>
+   <div class="drop-label"><strong>Drop a demo here</strong><small id="formats">.dem, .dem.zst or .dem.gz <span>·</span> Up to 450 MB</small></div>
+   <button class="primary" id="browse" aria-describedby="formats">Choose demo</button>
+ </div>
+ <button class="local">${icon('shield')}Analyzed locally on this device</button>
+ </section>
+ <section class="sample"><div class="row"><h2>Sample report <small class="map">Mirage · 22 rounds</small></h2><a href="#sample" class="more">View full report ${icon('arrow')}</a></div>
  ${panel(sample.Players[0], 'h3')}</section>`
   setupOverview()
   $('.local').onclick = $('#privacy').onclick
@@ -206,7 +206,7 @@ function dragState(active) {
   drop.classList.toggle('over', active)
   drop.querySelector('strong').textContent = active
     ? 'Release to analyze'
-    : 'Drop your demo here'
+    : 'Drop a demo here'
 }
 function receiveDemo(e) {
   e.preventDefault()

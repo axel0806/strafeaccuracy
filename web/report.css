@@ -47,9 +47,9 @@
   border-radius: 2px;
   background: currentColor;
 }
-.round-readout .green i { color: #52d69c }
-.round-readout .red i { color: #ff736e }
-.round-readout .gold i { color: #efb657 }
+.round-readout .green i { color: var(--perfect-color) }
+.round-readout .red i { color: var(--overlap-color) }
+.round-readout .gold i { color: var(--gap-color) }
 .round-readout strong {
   font-weight: 610;
   color: white;
@@ -308,7 +308,7 @@ details summary:hover {
   color: #ff9967;
 }
 .rifle-bars > div + div .track {
-  color: #52d69c;
+  color: var(--perfect-color);
 }
 .rifle h2 small, .rifle-bars small {
   font-size: 13px;
@@ -412,9 +412,9 @@ details summary:hover {
   .panel.timing { padding: 14px 11px }
   .round-readout span { flex-direction: column; gap: 2px; align-items: start }
   .round-readout i { display: none }
-  .round-readout .green strong { color: #52d69c }
-  .round-readout .red strong { color: #ff736e }
-  .round-readout .gold strong { color: #efb657 }
+  .round-readout .green strong { color: var(--perfect-color) }
+  .round-readout .red strong { color: var(--overlap-color) }
+  .round-readout .gold strong { color: var(--gap-color) }
   .impact dd { font-size: 16px }
   .side-value { font-size: 11px }
 }
