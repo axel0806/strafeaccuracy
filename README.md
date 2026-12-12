@@ -22,6 +22,13 @@ Open [127.0.0.1:5173](http://127.0.0.1:5173). Leave the terminal running while y
 
 **Try it without a demo** by opening [the sample report](http://127.0.0.1:5173/#sample) on the running app. Its synthetic data stays out of your match history.
 
+<details>
+<summary>Preview the full match report</summary>
+
+![Sample Mirage report with round timing, side comparisons and rifle openings](docs/report.png)
+
+</details>
+
 ## OpenRating 1.0
 
 StrafeAccuracy includes [OpenRating 1.0](https://github.com/axel0806/openrating/releases/tag/v1.0.0) in the executable. No separate installation, Python environment or account is required. The analyzer calculates movement and player scores in one local pass.
@@ -35,9 +42,11 @@ The footer shows the embedded version and checks the latest public GitHub releas
 ## Analyze a match
 
 1. Download a CS2 server replay that includes player commands, such as a compatible FACEIT demo. Drop a `.dem`, `.dem.zst` or `.dem.gz` file onto the analyzer. Compressed files work as-is.
-2. Select your player name. Use the direction controls in **Round breakdown** to compare A → D and D → A. Each column shows the share of perfect swaps, overlaps and gaps. Striped columns have no matching swaps.
-3. Select a round to inspect its timing distribution and individual swaps. Select the same round again or choose **All rounds** to reset. Expand the tables for exact values.
-4. **Export CSV** saves the selected player's round, direction, signed time in milliseconds and result for each swap.
+2. Search for your player name. Press Enter when one result remains, or use the arrow keys to choose a player. You can switch players from the report.
+3. Select **Perfect**, **Overlap** or **Gap** in the overview to highlight it and see the exact percentage for each direction. Select it again to reset.
+4. Use the direction controls in **Round breakdown** to compare A → D and D → A. Each column shows the share of perfect swaps, overlaps and gaps. Striped columns have no matching swaps.
+5. Select a round to inspect its timing distribution and individual swaps. Select the same round again or choose **All rounds** to reset. Expand the tables for exact values.
+6. **Export CSV** saves the selected player's round, direction, signed time in milliseconds and result for each swap.
 
 ### Reading the numbers
 

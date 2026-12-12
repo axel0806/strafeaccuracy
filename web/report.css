@@ -184,16 +184,44 @@
 }
 #clear-round[hidden] { display: none }
 details summary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  list-style: none;
   cursor: pointer;
   font-size: 14px;
   font-weight: 550;
   padding: 12px 0;
   color: #d3d8e2;
 }
+summary::-webkit-details-marker { display: none }
+details summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  transition: transform .18s ease-out;
+  margin-left: 2px;
+}
+details[open] summary::before { transform: translateY(-2px) rotate(45deg) }
 details summary:hover {
   color: var(--orange);
 }
-.exact, .rifle details {
+.notice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 20px 0;
+  padding-inline: 4px;
+}
+.notice svg { flex: none; color: var(--muted); margin-top: 2px }
+.page .notice p { margin: 0 }
+.notice b, .impact details b { color: #e6e9ef }
+.page .impact details p { margin: 0 0 15px; max-width: 82ch; font-size: 14px; color: #b7bfcc }
+.impact details { margin-top: 8px }
+.exact, .rifle details, .impact details {
   margin-bottom: -10px;
 }
 .exact .scroll {
@@ -363,7 +391,7 @@ details summary:hover {
   .chart-scroll { padding: 0 }
   .round-readout { margin-bottom: 9px }
   .rounds-plot { border-bottom: 1px solid var(--line); padding-bottom: 12px }
-  .timing .switch { flex: 1; max-width: 310px }
+  .timing .switch { flex: 1; max-width: 100% }
   .timing .switch button { flex: 1; white-space: nowrap; padding: 0 10px }
   #selection span { display: block; margin: 6px 0 0 }
   .rifle-bars { grid-template-columns: 1fr; gap: 20px }
@@ -392,7 +420,7 @@ details summary:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stack { transition: none }
+  .stack, details summary::before { transition: none }
 }
 
 .history-bar {

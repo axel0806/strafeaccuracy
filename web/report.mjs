@@ -188,7 +188,7 @@ export function setupImpact(root, scores, sampleReport) {
       return `<div><dt>${label}</dt><dd><strong>${values[key]}</strong><span class="side-bars">${bars}</span></dd></div>`
     })
     root.querySelector('#impact-values').innerHTML = `<dl>${cells.join('')}</dl>
-    <p>${sampleReport ? 'Illustrative data' : 'Independent estimates'} for ${Number(score.Rounds)} rounds. Swing shows the average change in round win probability credited to the player. ${values.range ? values.range + '.' : ''}</p>`
+    <p>${sampleReport ? 'Illustrative data' : 'Independent estimates'} for ${Number(score.Rounds)} rounds. ${values.range ? values.range + '.' : ''}</p>`
   }
   buttons.forEach((b) => (b.onclick = () => draw(b.dataset.side)))
   draw('All')
