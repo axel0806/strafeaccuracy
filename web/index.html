@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en" data-type="software">
   <head>
     <meta charset="UTF-8" />
@@ -10,7 +10,14 @@
       content="Analyze A and D key timing in your CS2 match demos. See overlap, gaps and perfect counter-strafes by direction and round."
     />
     <meta name="theme-color" content="#0c0d0f" />
-    <title>StrafeFinder — CS2 Counter-Strafe Analyzer</title>
+    <title>StrafeAccuracy — CS2 Counter-Strafe Analyzer</title>
+    <link
+      rel="preload"
+      href="barlow.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="icon" href="mark.svg" />
     <link
       rel="preload"
@@ -27,25 +34,27 @@
     <header>
       <div class="wrap">
         <a href="#analyzer" class="brand"
-          ><img src="mark.svg" alt="" />StrafeFinder</a
+          ><img src="mark.svg" alt="" /><span>Strafe<b>Accuracy</b></span></a
         >
         <nav>
-          <a href="#analyzer">Analyzer</a><a href="#history">History</a
-          ><a href="#pros">Pro settings</a>
+          <a href="#analyzer"><i data-icon="target"></i>Analyzer</a
+          ><a href="#history"><i data-icon="history"></i>History</a
+          ><a href="#pros"><i data-icon="keyboard"></i>Pro settings</a>
         </nav>
         <button id="help" class="outline">
           <i data-icon="help"></i>How it works
         </button>
       </div>
     </header>
-    <main id="content" class="wrap"></main>
+    <main tabindex="-1" id="content" class="wrap"></main>
     <footer class="wrap">
-      <span>StrafeFinder</span><span>Independent CS2 analysis tool</span
+      <span>StrafeAccuracy</span
+      ><a href="https://github.com/axel0806/strafeaccuracy">GitHub ↗</a
       ><button id="privacy"><i data-icon="shield"></i>Privacy</button>
     </footer>
-    <dialog>
+    <dialog aria-labelledby="modal-title">
       <div class="dialogHead">
-        <h2></h2>
+        <h2 id="modal-title"></h2>
         <button aria-label="Close dialog" id="close">
           <i data-icon="close"></i>
         </button>

@@ -1,9 +1,12 @@
-﻿import { stats, example, rate, ms } from './stats.mjs'
+import { stats, example, rate, ms, distribution } from './stats.mjs'
 const $ = (s) => document.querySelector(s)
 const main = $('main'),
   dialog = $('dialog'),
   file = $('#file')
 const paths = {
+  history: '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v5l3 2"/>',
+  keyboard:
+    '<rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.1M9 9h.1M13 9h.1M17 9h.1M5 12h.1M9 12h.1M13 12h.1M17 12h.1M8 15h8"/>',
   help: '<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   upload:
@@ -77,22 +80,10 @@ $('#privacy').onclick = () =>
   )
 const labels = ['Perfect', 'Overlap', 'Gap'],
   colors = ['green', 'red', 'gold']
-function metrics(s) {
-  const items = [...labels, 'Median swap', 'Counter-strafes']
-  return (
-    '<div class="metrics">' +
-    items
-      .map(
-        (name, i) =>
-          `<div><span class="muted"><i class="${colors[i] || ''}">${icon(['check', 'overlap', 'gap', 'clock', 'swap'][i])}</i>${name}</span><strong class="${colors[i] || ''}">${[...s.pct, ms(s.median), s.n.toLocaleString()][i]}</strong></div>`,
-      )
-      .join('') +
-    '</div>'
-  )
-}
 function breakdown(player) {
+  const all = stats(player.Swaps)
   return (
-    `<div class="breakdown"><div class="row"><h3>By direction</h3><div class="legend">${labels.map((l, i) => '<span class="' + colors[i] + '"><em></em><small>' + l + '</small></span>').join('')}</div></div>` +
+    `<div class="breakdown"><div class="row"><h3>By direction</h3><div class="summary"><span>${icon('swap')} ${all.n.toLocaleString()} swaps</span><span>${icon('clock')} ${ms(all.median)} median</span></div></div>` +
     ['AD', 'DA']
       .map((dir) => {
         const s = stats(player.Swaps.filter((x) => x.Direction === dir))
@@ -102,17 +93,28 @@ function breakdown(player) {
     '</div>'
   )
 }
-const panel = (p) =>
-  '<div class="panel">' + metrics(stats(p.Swaps)) + breakdown(p) + '</div>'
+function panel(p) {
+  const s = stats(p.Swaps)
+  const end = (i) =>
+    s.n ? (360 * s.counts.slice(0, i).reduce((a, b) => a + b, 0)) / s.n : 0
+  return `<div class="panel dashboard">
+ <div class="overview">
+ <div class="ring" style="--perfect:${end(1)}deg;--overlap:${end(2)}deg">
+ <div><strong>${s.pct[0]}</strong><small>Perfect</small></div></div>
+ <div class="totals">${labels.map((l, i) => `<div class="${colors[i]}"><em></em><span>${l}</span><b>${s.pct[i]}</b></div>`).join('')}</div>
+ </div>
+ ${breakdown(p)}
+ </div>`
+}
 function home() {
   main.innerHTML = `<section class="hero" data-enter>
  <div class="art"><div class="grid"></div><img src="keys.webp" alt=""><b></b><b></b><b></b><b></b></div>
- <div class="intro"><div class="eyebrow">CS2 movement analysis</div>
- <h1>Check your<br>counter-strafing<span>.</span></h1>
- <p>Upload a CS2 demo to measure your A/D timing, spot key overlaps and gaps, and see how often you strafe perfectly.</p>
- <div id="drop"><div class="uploadIcon">${icon('upload')}</div><div><strong>Drop your demo here</strong><small>.dem, .dem.zst or .dem.gz <span>·</span> Up to 450 MB</small></div><button class="primary" id="browse">Choose demo</button></div>
- <div class="local">${icon('shield')}Processed locally on your device</div></div></section>
- <section class="sample"><div class="row"><h2>${icon('chart')}Sample report</h2><a href="#sample" class="more">View full report ${icon('arrow')}</a></div>
+ <div class="intro"><div class="eyebrow">Counter-Strike 2</div>
+ <h1>Counter-strafe<br><span>analyzer</span></h1>
+ <p>Drop in a CS2 demo to see how precisely you switch between A and D, down to the millisecond.</p>
+ <div id="drop"><div class="uploadIcon">${icon('upload')}</div><div><strong>Drop your demo here</strong><small>.dem, .dem.zst or .dem.gz <span>·</span> Up to 450 MB</small></div><button class="primary" id="browse">Choose demo ${icon('arrow')}</button></div>
+ <div class="local">${icon('shield')}Your demo stays on this device</div></div></section>
+ <section class="sample"><div class="row"><h2>${icon('chart')}Sample report <small class="map">${icon('pin')} Mirage · 22 rounds</small></h2><a href="#sample" class="more">View full report ${icon('arrow')}</a></div>
  ${panel(sample.Players[0])}</section>`
   const drop = $('#drop')
   drop.onclick = () => file.click()
@@ -211,6 +213,31 @@ const summary = (s) => [
   ...s.pct.map((x, i) => '<span class="' + colors[i] + '">' + x + '</span>'),
   ms(s.median),
 ]
+function setupChart(swaps) {
+  const ranges = ['>64', '36–64', '16–36', '±16', '16–36', '36–64', '>64']
+  const controls = main.querySelectorAll('[data-dir]')
+  function draw(dir) {
+    controls.forEach((button) =>
+      button.setAttribute('aria-pressed', String(button.dataset.dir === dir)),
+    )
+    const selected = swaps.filter((s) => !dir || s.Direction === dir)
+    const counts = distribution(selected)
+    const peak = Math.max(1, ...counts)
+    $('#histogram').innerHTML = selected.length
+      ? counts
+          .map((n, i) => {
+            const kind = i < 3 ? 1 : i === 3 ? 0 : 2
+            return `<div class="bucket ${colors[kind]}" title="${labels[kind]} · ${ranges[i]} ms · ${n} swaps">
+     <b>${rate(n, selected.length)}</b><i style="height:${(n * 100) / peak}px"></i><small>${ranges[i]}</small></div>`
+          })
+          .join('')
+      : '<p>No swaps in this direction.</p>'
+  }
+  controls.forEach(
+    (button) => (button.onclick = () => draw(button.dataset.dir)),
+  )
+  draw('')
+}
 function report(r) {
   const p = r.Players[r.index || 0]
   const rounds = Array.from(new Set(p.Swaps.map((x) => x.Round))).sort(
@@ -224,6 +251,14 @@ function report(r) {
  <div class="row heading"><h1>${mapName(r)} <small>${r.Rounds} rounds</small></h1>
  <div class="tools">${r === sample ? '' : '<select aria-label="Player">' + options + '</select>'}<button class="outline" id="export">${icon('download')}Export CSV</button></div></div>
  ${panel(p)}
+ <div class="panel timing">
+ <div class="row"><h2>Swap timing <small>ms</small></h2>
+ <div role="group" aria-label="Filter timing by direction" class="switch">
+ <button data-dir="">All</button><button data-dir="AD">A → D</button><button data-dir="DA">D → A</button>
+ </div></div>
+ <div id="histogram" aria-live="polite"></div>
+ <div class="axis"><span class="red">Overlap</span><span class="green">Perfect</span><span class="gold">Gap</span></div>
+ </div>
  <h2>Key swaps by direction</h2>
  ${table(
    ['Direction', ...columns],
@@ -253,6 +288,7 @@ function report(r) {
  )}
  <p>Negative times indicate overlap. Positive times indicate a gap. Swaps within ±16 ms count as perfect.</p>
  <a href="#analyzer" class="primary">Analyze another demo</a></section>`
+  setupChart(p.Swaps)
   if ($('select'))
     $('select').onchange = (e) => {
       r.index = Number(e.target.value)
@@ -395,10 +431,17 @@ function render() {
       : page === 'pros'
         ? 'pros'
         : 'analyzer'
-  document
-    .querySelectorAll('nav a')
-    .forEach((el) => el.classList.toggle('active', el.hash === '#' + active))
+  document.querySelectorAll('nav a').forEach((el) => {
+    const current = el.hash === '#' + active
+    el.classList.toggle('active', current)
+    if (current) el.setAttribute('aria-current', 'page')
+    else el.removeAttribute('aria-current')
+  })
   window.scrollTo(0, 0)
+}
+document.querySelector('.skip').onclick = (e) => {
+  e.preventDefault()
+  main.focus()
 }
 window.onhashchange = render
 render()

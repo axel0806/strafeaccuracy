@@ -4,3 +4,8 @@ node_modules/
 *.dem
 *.dem.zst
 *.dem.gz
+/strafeaccuracy
+/report.json
+*.csv
+.env
+.env.*

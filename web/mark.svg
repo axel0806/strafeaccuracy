@@ -1,1 +1,5 @@
-﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 36" fill="#ff712e"><path d="M11 3h31l-6 8H15l-3 4h21L20 33H0l6-8h11l3-4H-2z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 36" fill="#ff712e">
+<path d="M0 33 14 3h8L8 33z" opacity=".55"/>
+<path d="M12 33 26 3h8L20 33z"/>
+<path d="M24 33 38 3h8l-9 19h-7l5.5 11z"/>
+</svg>

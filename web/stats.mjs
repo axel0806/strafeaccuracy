@@ -4,21 +4,35 @@ export const ms = (n) =>
   n == null
     ? '—'
     : (n < 0 ? '−' : n > 0 ? '+' : '') + Math.abs(n).toFixed(1) + ' ms'
+export function distribution(swaps) {
+  const counts = Array(7).fill(0)
+  for (const { MS } of swaps) {
+    const time = Math.abs(MS)
+    const distance = time > 64 ? 3 : time > 36 ? 2 : time > 16 ? 1 : 0
+    counts[3 + Math.sign(MS) * distance]++
+  }
+  return counts
+}
 export function stats(swaps) {
   const values = swaps.map((s) => s.MS).sort((a, b) => a - b)
   const n = values.length,
     mid = Math.floor(n / 2)
   const median = n ? (values[mid] + values[Math.floor((n - 1) / 2)]) / 2 : null
-  const bins = [0, 0, 0, 0, 0]
-  for (const x of values)
-    bins[x < -64 ? 4 : x < -36 ? 3 : x < -16 ? 2 : x <= 16 ? 0 : 1]++
-  const counts = [bins[0], bins[2] + bins[3] + bins[4], bins[1]]
+  const bins = distribution(swaps)
+  const counts = [
+    bins[3],
+    bins[0] + bins[1] + bins[2],
+    bins[4] + bins[5] + bins[6],
+  ]
   return {
     n,
     median,
     counts,
     pct: counts.map((v) => rate(v, n)),
-    held: bins.slice(2).map((v) => rate(v, n)),
+    held: bins
+      .slice(0, 3)
+      .reverse()
+      .map((v) => rate(v, n)),
   }
 }
 
