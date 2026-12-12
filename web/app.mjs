@@ -10,7 +10,7 @@ const paths = {
   help: '<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   upload:
-    '<path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 002 2h12a2 2 0 002-2v-5"/>',
+    '<path d="M12 16V3m-5 5 5-5 5 5"/><path d="M4 14v5a2 2 0 002 2h12a2 2 0 002-2v-5"/>',
   search: '<circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/>',
   trash: '<path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>',
@@ -29,10 +29,10 @@ const paths = {
   check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
   overlap: '<circle cx="9" cy="12" r="7"/><circle cx="15" cy="12" r="7"/>',
   gap: '<path d="M8 5H3v14h5m8-14h5v14h-5M8 12h8"/>',
-  download: '<path d="M12 3v13m-5-5 5 5 5-5M3 20h18"/>',
+  download: '<path d="M12 3v13m-5-5 5 5 5-5"/><path d="M3 20h18"/>',
 }
 const icon = (k) =>
-  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  `<svg data-glyph="${k}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
   paths[k] +
   '</svg>'
 document
@@ -488,9 +488,11 @@ function report(r) {
     a.download =
       filename.replace(/[^\p{L}\p{N}_.-]+/gu, '_').slice(0, 100) + '.csv'
     a.click()
+    download.classList.add('exported')
     download.innerHTML = icon('check') + 'Exported'
     clearTimeout(reset)
     reset = setTimeout(() => {
+      download.classList.remove('exported')
       download.innerHTML = exportLabel
     }, 1800)
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)

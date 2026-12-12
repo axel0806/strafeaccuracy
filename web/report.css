@@ -391,8 +391,8 @@ details summary:hover {
   .chart-scroll { padding: 0 }
   .round-readout { margin-bottom: 9px }
   .rounds-plot { border-bottom: 1px solid var(--line); padding-bottom: 12px }
-  .timing .switch { flex: 1; max-width: 100% }
-  .timing .switch button { flex: 1; white-space: nowrap; padding: 0 10px }
+  .timing .switch { flex: 1 1 240px; max-width: 100% }
+  .timing .switch button { white-space: nowrap; padding: 0 10px }
   #selection span { display: block; margin: 6px 0 0 }
   .rifle-bars { grid-template-columns: 1fr; gap: 20px }
   .raw-data summary { padding: 12px 0 }

@@ -37,9 +37,9 @@ a,
 select {
   cursor: pointer;
   transition:
-    background 0.2s,
+    background-color 0.18s,
     color 0.2s,
-    transform 0.2s,
+    box-shadow 0.2s,
     border-color 0.2s;
 }
 button,
@@ -58,14 +58,6 @@ a {
 button:hover,
 a:hover {
   color: var(--orange);
-}
-button:hover,
-.primary:hover {
-  transform: translateY(-1px);
-}
-button:active,
-.primary:active {
-  transform: translateY(1px);
 }
 :focus-visible {
   outline: 2px solid var(--orange);
@@ -129,15 +121,17 @@ nav a {
 nav .active {
   color: white;
 }
-nav .active:after {
+nav a:after {
   content: '';
   position: absolute;
   bottom: -1px;
+  transform: scaleX(0);
   left: 0;
   right: 0;
   height: 2px;
   background: var(--orange);
 }
+nav .active:after { transform: scaleX(1) }
 .outline,
 .primary,
 select {
@@ -168,7 +162,7 @@ select {
   padding: 0 21px;
 }
 .primary:hover {
-  background: #ff9358;
+  background: #ff864b;
   color: #080808;
 }
 .hero {
@@ -304,10 +298,12 @@ p {
   padding: 20px;
   border: 1px dashed #686059;
   background: linear-gradient(112deg, #1d1d1e, #16181d);
+  position: relative;
+  isolation: isolate;
   margin-top: 25px;
   max-width: 564px;
   cursor: pointer;
-  transition: 0.2s;
+  transition: border-color .2s, box-shadow .22s, transform .2s;
 }
 #drop.over {
   box-shadow: 0 0 0 5px #ff763818, 0 12px 50px #ff763813;
@@ -315,14 +311,8 @@ p {
 }
 #drop.over, #drop:focus-within,
 #drop:hover {
-  background: #261b17;
   border-color: var(--orange);
 }
-#browse svg, .uploadIcon svg, .match-name svg {
-  transition: transform .2s ease-out;
-}
-#drop:hover #browse svg, .match-link:hover .match-name svg { transform: translateX(3px) }
-#drop.over .uploadIcon svg { transform: translateY(-3px) }
 .uploadIcon {
   flex-shrink: 0;
   display: grid;
@@ -397,10 +387,6 @@ h2 svg {
 }
 .more svg {
   width: 17px;
-  transition: 0.2s;
-}
-.more:hover svg {
-  transform: translateX(3px);
 }
 .panel,
 .scroll {
@@ -1040,7 +1026,7 @@ tbody tr:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *, *::after, *::before {
     animation: none !important;
     transition: none !important;
   }
@@ -1439,20 +1425,23 @@ main:focus-visible {
   font-size: 19px;
 }
 .switch {
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  position: relative;
+  isolation: isolate;
   padding: 3px;
   background: #0b0d10;
   border-radius: 8px;
 }
 .switch button {
-  padding: 7px 15px;
+  padding: 7px 14px;
   border-radius: 6px;
   color: #b5bac5;
   font-size: 13px;
 }
 .switch [aria-pressed='true'] {
   color: white;
-  background: #30343b;
 }
 .switch button:hover {
   color: var(--orange);

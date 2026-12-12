@@ -3,6 +3,7 @@ import { impactValues } from './rating.mjs'
 
 const kinds = ['Perfect', 'Overlap', 'Gap']
 const tones = ['green', 'red', 'gold']
+const bucketKind = (i) => i < 3 ? 1 : i === 3 ? 0 : 2
 const ranges = ['>64', '36–64', '16–36', '±16', '16–36', '36–64', '>64']
 
 export function movement() {
@@ -59,15 +60,27 @@ function readout(s) {
   ).join('')}`
 }
 
-function histogram(s) {
-  if (!s.n) return '<p>No swaps in this selection.</p>'
-  return s.bins.map((n, i) => {
-    const kind = i < 3 ? 1 : i === 3 ? 0 : 2
-    const name = `${kinds[kind]} ${ranges[i]} ms, ${n} of ${s.n} swaps`
-    return `<div class="bucket ${tones[kind]}" title="${name}" role="img" aria-label="${name}, ${rate(n, s.n)}">
-      <b>${rate(n, s.n)}</b><i style="height:${152 * n / s.n}px"></i><small>${ranges[i]}</small>
-    </div>`
-  }).join('')
+// Keep each bucket in place across filters so a change can animate from its last value.
+function updateHistogram(chart, s) {
+  if (!s.n) {
+    chart.innerHTML = '<p>No swaps in this selection.</p>'
+    return
+  }
+  if (chart.childElementCount !== ranges.length) {
+    chart.innerHTML = ranges.map((label, i) => {
+      const tone = tones[bucketKind(i)]
+      return `<div class="bucket ${tone}" role="img"><b></b><i></i><small>${label}</small></div>`
+    }).join('')
+  }
+  s.bins.forEach((n, i) => {
+    const bucket = chart.children[i]
+    const kind = bucketKind(i)
+    const pct = rate(n, s.n)
+    bucket.title = `${kinds[kind]} ${ranges[i]} ms, ${n} of ${s.n} swaps`
+    bucket.setAttribute('aria-label', bucket.title + ', ' + pct)
+    bucket.querySelector('b').textContent = pct
+    bucket.querySelector('i').style.height = 152 * n / s.n + 'px'
+  })
 }
 
 function dataTable(rounds, selected) {
@@ -110,7 +123,7 @@ export function setupMovement(root, swaps, roundCount) {
     preview(s)
     clear.hidden = !selected
     find('#scope').textContent = selected ? 'Round ' + s.number : 'All rounds'
-    find('#histogram').innerHTML = histogram(s)
+    updateHistogram(find('#histogram'), s)
     const name = selected ? 'Round ' + s.number : 'All rounds'
     find('#selection').innerHTML = `<strong>${name}</strong> · ${s.n} swaps · Median ${ms(s.median)}` +
       (selected ? '' : '<span>Select a column to inspect a round.</span>')
