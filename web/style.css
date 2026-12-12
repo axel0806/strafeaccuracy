@@ -6,9 +6,11 @@
 }
 :root {
   color-scheme: dark;
-  --bg: #101113;
-  --panel: #17191c;
-  --line: #2b2d31;
+  --bg: #060607;
+  --panel: #0e0f11;
+  --raised: #16171a;
+  --track: #24262a;
+  --line: #242528;
   --muted: #a3a5af;
   --orange: #eda16b;
   --perfect-color: #75b99e;
@@ -23,7 +25,7 @@ body {
   min-height: 100svh;
   margin: 0;
   background: var(--bg);
-  color: #f1f1f2;
+  color: #ebebed;
   font:
     15px/1.5 Inter,
     Arial,
@@ -72,7 +74,7 @@ a:hover {
   position: absolute;
   top: -100px;
   z-index: 10;
-  background: #111;
+  background: var(--panel);
   padding: 14px;
 }
 .skip:focus {
@@ -149,19 +151,19 @@ select {
 }
 .outline,
 select {
-  border: 1px solid #34363c;
-  background: #16171a;
+  border: 1px solid #303135;
+  background: #111214;
 }
 .outline:hover {
   border-color: #686970;
   color: white;
-  background: #202125;
+  background: #1c1d20;
 }
 .outline svg {
   width: 17px;
 }
 .primary {
-  background: #e5e6e8;
+  background: #d9dadd;
   color: #151619;
   font-weight: 590;
   padding: 0 21px;
@@ -231,11 +233,11 @@ p {
 }
 #drop:hover, #drop:focus-within {
   border-color: #74777d;
-  background-color: #1b1d21;
+  background-color: var(--raised);
 }
 #drop.over {
   border-color: var(--orange);
-  background-color: #241e19;
+  background-color: #1c1612;
 }
 .uploadIcon {
   display: flex;
@@ -361,9 +363,9 @@ h3 {
   height: 29px;
   justify-content: center;
   border-radius: 6px;
-  border: 1px solid #3c3e44;
-  box-shadow: 0 2px #303238;
-  background: #222429;
+  border: 1px solid #303135;
+  box-shadow: 0 2px #25262a;
+  background: var(--raised);
   font: 600 14px Inter;
 }
 .bar {
@@ -373,7 +375,7 @@ h3 {
   border-radius: 5px;
   overflow: hidden;
   height: 26px;
-  background: #222427;
+  background: var(--track);
 }
 .bar span {
   font-size: 13px;
@@ -474,7 +476,7 @@ dialog::backdrop {
 }
 #body p:first-child { margin-top: 0 }
 #body h3 { font-weight: 660 }
-#body b { color: #f1f1f2 }
+#body b { color: #ebebed }
 #body b.green { color: var(--perfect-color) }
 #body b.red { color: var(--overlap-color) }
 #body b.gold { color: var(--gap-color) }
@@ -632,7 +634,7 @@ tr:last-child td {
   border: 0;
 }
 th {
-  background: #1b1c20;
+  background: var(--raised);
   color: #bcbec7;
   font-weight: 530;
   font-size: 13px;
@@ -873,7 +875,7 @@ tbody tr:hover {
 .dashboard[data-highlight=green] .ring { --early: #513335; --late: #544530 }
 .dashboard[data-highlight=red] .ring { --good: #24463c; --late: #544530 }
 .dashboard[data-highlight=gold] .ring { --good: #24463c; --early: #513335 }
-.ring.unavailable { background: #343840 }
+.ring.unavailable { background: var(--track) }
 .dashboard[data-highlight=green] .bar span:not(.green),
 .dashboard[data-highlight=red] .bar span:not(.red),
 .dashboard[data-highlight=gold] .bar span:not(.gold) {
@@ -927,7 +929,7 @@ button[data-remove] {
   position: absolute;
   inset: 15% 0 15% auto;
   width: 1px;
-  background: #30333a;
+  background: var(--line);
 }
 .ring {
   --good: var(--perfect-color);
@@ -1116,8 +1118,8 @@ main:focus-visible {
   .scroll th:first-child {
     position: sticky;
     left: 0;
-    background: #191c22;
-    border-right: 1px solid #343841;
+    background: var(--raised);
+    border-right: 1px solid #2e3034;
     white-space: normal;
     min-width: 95px;
     max-width: 160px;
@@ -1160,7 +1162,7 @@ main:focus-visible {
   position: relative;
   isolation: isolate;
   padding: 3px;
-  background: #0b0d10;
+  background: var(--bg);
   border-radius: 8px;
 }
 .switch button {
@@ -1214,7 +1216,7 @@ main:focus-visible {
 }
 .bucket small {
   width: 100%;
-  border-top: 1px solid #343841;
+  border-top: 1px solid #2e3034;
   padding-top: 7px;
 }
 .axis {

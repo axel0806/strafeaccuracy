@@ -101,7 +101,7 @@
   transition: opacity .15s, box-shadow .15s;
 }
 .stack:empty {
-  background: repeating-linear-gradient(135deg,#24282f 0 3px,transparent 3px 7px);
+  background: repeating-linear-gradient(135deg,var(--track) 0 3px,transparent 3px 7px);
 }
 .stack i {
   background: currentColor;
@@ -276,7 +276,7 @@ details summary:hover {
 .side-value[data-active=false] b { color: var(--muted) }
 .track {
   display: block;
-  background: #2b3038;
+  background: var(--track);
   position: relative;
   height: 7px;
   border-radius: 3px;
