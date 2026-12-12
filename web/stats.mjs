@@ -26,6 +26,7 @@ export function stats(swaps) {
   ]
   return {
     n,
+    bins,
     median,
     counts,
     pct: counts.map((v) => rate(v, n)),
@@ -36,9 +37,34 @@ export function stats(swaps) {
   }
 }
 
+// Keep empty rounds in their original positions when a direction is filtered.
+export function byRound(swaps, roundCount, direction = '') {
+  const count = swaps.reduce((n, s) => Math.max(n, s.Round), roundCount || 0)
+  const rounds = Array.from({ length: count }, () => [])
+  const selected = []
+  for (const swap of swaps) {
+    if (direction && swap.Direction !== direction) continue
+    rounds[swap.Round - 1].push(swap)
+    selected.push(swap)
+  }
+  return {
+    all: stats(selected),
+    rounds: rounds.map((items, i) => ({
+      number: i + 1,
+      items,
+      ...stats(items),
+    })),
+  }
+}
+
 // Deterministic illustrative data, never written to match history.
 export function example() {
   const Swaps = []
+  let seed = 41
+  function nextRound() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return 1 + Math.floor((seed / 2 ** 32) * 22)
+  }
   for (const [Direction, perfect, overlap, gap] of [
     ['AD', 241, 75, 12],
     ['DA', 213, 88, 13],
@@ -48,14 +74,15 @@ export function example() {
       times.push(-15.9 + 31.8 * (i / perfect) ** 1.55)
     for (let i = 0; i < overlap; i++) times.push(-17 - (i % 28) ** 1.2)
     for (let i = 0; i < gap; i++) times.push(18 + i * 3)
-    times.forEach((MS, i) =>
+    times.forEach((MS) =>
       Swaps.push({
         Direction,
         MS,
-        Round: 1 + ((i * 13 + Math.floor(i / 17)) % 22),
+        Round: nextRound(),
       }),
     )
   }
+  Swaps.sort((a, b) => a.Round - b.Round)
   return {
     Map: 'de_mirage',
     Rounds: 22,

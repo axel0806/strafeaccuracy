@@ -9,9 +9,11 @@ export function releaseLabel({ installed, latest, offline }) {
 
 export function impactValues(score) {
   const { Rating, Swing, KAST, MinKAST, MaxKAST } = score
+  // OpenRating already scales each player's average probability change by 100.
+  const swing = Swing.toFixed(2).replace('-0.00', '0.00')
   return {
     rating: Rating.toFixed(2),
-    swing: (Swing >= 0.005 ? '+' : '') + Swing.toFixed(2).replace('-0.00', '0.00') + ' pp',
+    swing: (Number(swing) > 0 ? '+' : '') + swing + '%',
     kast: KAST.toFixed(1) + '%',
     range: MinKAST < MaxKAST
       ? 'Possible KAST range ' + MinKAST.toFixed(1) + '% to ' + MaxKAST.toFixed(1) + '%'

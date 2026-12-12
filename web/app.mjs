@@ -1,13 +1,12 @@
-import { releaseLabel, impactValues } from './rating.mjs'
-import { stats, example, rate, ms, distribution } from './stats.mjs'
+import { releaseLabel } from './rating.mjs'
+import { movement, setupMovement, setupImpact, openings } from './report.mjs'
+import { stats, example, ms } from './stats.mjs'
 const $ = (s) => document.querySelector(s)
 const main = $('main'),
   dialog = $('dialog'),
   file = $('#file')
 const paths = {
   history: '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v5l3 2"/>',
-  keyboard:
-    '<rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.1M9 9h.1M13 9h.1M17 9h.1M5 12h.1M9 12h.1M13 12h.1M17 12h.1M8 15h8"/>',
   help: '<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   upload:
@@ -86,6 +85,7 @@ const help = `<h3>1. Choose a CS2 demo</h3><p>Download a replay from a FACEIT ma
 <h3>2. Select your player</h3><p>Choose your in-game name to open the report. You can switch players from the report or reopen the match in History.</p>
 <h3>3. Read your key swaps</h3><p>Each A → D or D → A reversal starts on one key and ends on the other. We ignore transitions longer than 250 ms, freeze time, warmup and time after a round ends.</p>
 <p><b class="green">Perfect</b> means you switched within ±16 ms. <b class="red">Overlap</b> means both keys stayed down longer than 16 ms. A <b class="gold">gap</b> means neither was held for more than 16 ms.</p>
+<p>Select a round in the chart to see its timing distribution and individual swaps. Select it again to return to the whole match.</p>
 <p>Median swap is the middle signed time across swaps. Negative times show overlap, positive times show a gap.</p>`
 $('#help').onclick = () => modal('How it works', help)
 $('#privacy').onclick = () =>
@@ -95,10 +95,10 @@ $('#privacy').onclick = () =>
   )
 const labels = ['Perfect', 'Overlap', 'Gap'],
   colors = ['green', 'red', 'gold']
-function breakdown(player) {
+function breakdown(player, heading) {
   const all = stats(player.Swaps)
   return (
-    `<div class="breakdown"><div class="row"><h3>By direction</h3><div class="summary"><span>${icon('swap')} ${all.n.toLocaleString()} swaps</span><span>${icon('clock')} ${ms(all.median)} median</span></div></div>` +
+    `<div class="breakdown"><div class="row"><${heading}>By direction</${heading}><div class="summary"><span>${icon('swap')} ${all.n.toLocaleString()} swaps</span><span>${icon('clock')} ${ms(all.median)} median</span></div></div>` +
     ['AD', 'DA']
       .map((dir) => {
         const s = stats(player.Swaps.filter((x) => x.Direction === dir))
@@ -108,7 +108,7 @@ function breakdown(player) {
     '</div>'
   )
 }
-function panel(p) {
+function panel(p, heading = 'h2') {
   const s = stats(p.Swaps)
   const end = (i) =>
     s.n ? (360 * s.counts.slice(0, i).reduce((a, b) => a + b, 0)) / s.n : 0
@@ -118,7 +118,7 @@ function panel(p) {
  <div><strong>${s.pct[0]}</strong><small>Perfect</small></div></div>
  <div class="totals">${labels.map((l, i) => `<div class="${colors[i]}"><em></em><span>${l}</span><b>${s.pct[i]}</b></div>`).join('')}</div>
  </div>
- ${breakdown(p)}
+ ${breakdown(p, heading)}
  </div>`
 }
 function home() {
@@ -130,7 +130,7 @@ function home() {
  <div id="drop"><div class="uploadIcon">${icon('upload')}</div><div><strong>Drop your demo here</strong><small>.dem, .dem.zst or .dem.gz <span>·</span> Up to 450 MB</small></div><button class="primary" id="browse">Choose demo ${icon('arrow')}</button></div>
  <div class="local">${icon('shield')}Your demo stays on this device</div></div></section>
  <section class="sample"><div class="row"><h2>${icon('chart')}Sample report <small class="map">${icon('pin')} Mirage · 22 rounds</small></h2><a href="#sample" class="more">View full report ${icon('arrow')}</a></div>
- ${panel(sample.Players[0])}</section>`
+ ${panel(sample.Players[0], 'h3')}</section>`
   const drop = $('#drop')
   drop.onclick = () => file.click()
   drop.ondragover = (e) => {
@@ -223,36 +223,16 @@ function table(headers, rows) {
   )
 }
 const columns = ['Swaps', 'Perfect', 'Overlap', 'Gap', 'Median swap']
+function historyBar(s) {
+  return `<span aria-hidden="true" class="history-bar">${s.counts.map((n, i) =>
+    `<i class="${colors[i]}" style="width:${s.n ? 100 * n / s.n : 0}%"></i>`
+  ).join('')}</span>`
+}
 const summary = (s) => [
   s.n,
   ...s.pct.map((x, i) => '<span class="' + colors[i] + '">' + x + '</span>'),
   ms(s.median),
 ]
-function setupChart(swaps) {
-  const ranges = ['>64', '36–64', '16–36', '±16', '16–36', '36–64', '>64']
-  const controls = main.querySelectorAll('[data-dir]')
-  function draw(dir) {
-    controls.forEach((button) =>
-      button.setAttribute('aria-pressed', String(button.dataset.dir === dir)),
-    )
-    const selected = swaps.filter((s) => !dir || s.Direction === dir)
-    const counts = distribution(selected)
-    const peak = Math.max(1, ...counts)
-    $('#histogram').innerHTML = selected.length
-      ? counts
-          .map((n, i) => {
-            const kind = i < 3 ? 1 : i === 3 ? 0 : 2
-            return `<div class="bucket ${colors[kind]}" title="${labels[kind]} · ${ranges[i]} ms · ${n} swaps">
-     <b>${rate(n, selected.length)}</b><i style="height:${(n * 100) / peak}px"></i><small>${ranges[i]}</small></div>`
-          })
-          .join('')
-      : '<p>No swaps in this direction.</p>'
-  }
-  controls.forEach(
-    (button) => (button.onclick = () => draw(button.dataset.dir)),
-  )
-  draw('')
-}
 function impact(r, player) {
   if (!player.OpenRating) {
     const reason = r.RatingIssue || 'Analyze the original demo again to add OpenRating estimates.'
@@ -270,30 +250,8 @@ function impact(r, player) {
   </section>`
 }
 
-function setupImpact(scores, sampleReport) {
-  if (!scores) return
-  const buttons = main.querySelectorAll('[data-side]')
-  function draw(side) {
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.side === side)))
-    const score = scores[side]
-    const values = impactValues(score)
-    const tone = score.Swing > 0 ? 'green' : score.Swing < 0 ? 'red' : ''
-    $('#impact-values').innerHTML = `<dl>
-      <div><dt>Rating</dt><dd>${values.rating}</dd></div>
-      <div><dt>Round Swing</dt><dd class="${tone}">${values.swing}</dd></div>
-      <div><dt>KAST</dt><dd>${values.kast}</dd></div>
-    </dl>
-    <p>${sampleReport ? 'Illustrative data' : 'Independent estimates'} for ${Number(score.Rounds)} rounds. Swing is measured in percentage points per round. ${values.range ? values.range + '.' : ''}</p>`
-  }
-  buttons.forEach((b) => (b.onclick = () => draw(b.dataset.side)))
-  draw('All')
-}
-
 function report(r) {
   const p = r.Players[r.index || 0]
-  const rounds = Array.from(new Set(p.Swaps.map((x) => x.Round))).sort(
-    (a, b) => a - b,
-  )
   const options = r.Players.map(
     (x, i) =>
       `<option value="${i}" ${x === p ? 'selected' : ''}>${esc(x.Name)}</option>`,
@@ -302,15 +260,11 @@ function report(r) {
  <div class="row heading"><h1>${mapName(r)} <small>${r.Rounds} rounds</small></h1>
  <div class="tools">${r === sample ? '' : '<select aria-label="Player">' + options + '</select>'}<button class="outline" id="export">${icon('download')}Export CSV</button></div></div>
  ${panel(p)}
+ ${movement()}
  ${impact(r, p)}
- <div class="panel timing">
- <div class="row"><h2>Swap timing <small>ms</small></h2>
- <div role="group" aria-label="Filter timing by direction" class="switch">
- <button data-dir="">All</button><button data-dir="AD">A → D</button><button data-dir="DA">D → A</button>
- </div></div>
- <div id="histogram" aria-live="polite"></div>
- <div class="axis"><span class="red">Overlap</span><span class="green">Perfect</span><span class="gold">Gap</span></div>
- </div>
+ ${openings(p)}
+ <details class="panel raw-data">
+ <summary>Direction and overlap tables</summary>
  <h2>Key swaps by direction</h2>
  ${table(
    ['Direction', ...columns],
@@ -327,21 +281,11 @@ function report(r) {
      ...stats(p.Swaps.filter((x) => d.length !== 2 || x.Direction === d)).held,
    ]),
  )}
- <h2>Rifle openings <small>Estimated</small></h2>
- ${table(['Opening shots', 'Run and gun', 'First bullet hit'], [[p.Openings, rate(p.Moving, p.Openings), rate(p.Hits, p.Openings)]])}
- <p>Counts grounded AK-47 and M4 shots after a 500 ms pause with W and S released. Run and gun means movement above 80 units/s. A hit means enemy damage within two ticks of the opening shot.</p>
- <h2>Round breakdown</h2>
- ${table(
-   ['Round', ...columns],
-   rounds.map((n) => [
-     n,
-     ...summary(stats(p.Swaps.filter((x) => x.Round === n))),
-   ]),
- )}
- <p>Negative times indicate overlap. Positive times indicate a gap. Swaps within ±16 ms count as perfect.</p>
+ <p>Overlap durations are percentages of all swaps in the row. The upper limit of each interval is included.</p>
+ </details>
  <a href="#analyzer" class="primary">Analyze another demo</a></section>`
-  setupImpact(p.OpenRating, r === sample)
-  setupChart(p.Swaps)
+  setupImpact(main, p.OpenRating, r === sample)
+  setupMovement(main, p.Swaps, r.Rounds)
   if ($('select'))
     $('select').onchange = (e) => {
       r.index = Number(e.target.value)
@@ -374,11 +318,12 @@ function past() {
           ['Match', 'Player', 'Rating', ...columns, ''],
           history.map((r) => {
             const p = r.Players[r.index]
+            const totals = stats(p.Swaps)
             return [
-              `<a href="#report/${r.id}" title="${esc(r.file)}">${mapName(r)} · ${new Date(r.id).toLocaleDateString()}</a>`,
+              `<a href="#report/${r.id}" title="${esc(r.file)}">${mapName(r)} · ${new Date(r.id).toLocaleDateString()}</a>${historyBar(totals)}`,
               esc(p.Name),
               p.OpenRating?.All.Rating.toFixed(2) ?? '\u2014',
-              ...summary(stats(p.Swaps)),
+              ...summary(totals),
               `<button data-remove="${r.id}" aria-label="Remove ${mapName(r)} report">${icon('close')}</button>`,
             ]
           }),
@@ -401,90 +346,16 @@ function past() {
       }),
   )
 }
-function pros() {
-  const gear = [
-    [
-      'Logitech G Pro X',
-      'Superlight',
-      '2.0 mm fixed',
-      'Jun 2024 – Dec 2025',
-      '126,555',
-      '74.2%',
-      '22.8%',
-      '3.0%',
-      '−8.5 ms',
-    ],
-    [
-      'Logitech G Pro X',
-      'ZOWIE prototype',
-      '2.0 mm fixed',
-      'Jan – Jun 2026',
-      '48,292',
-      '76.6%',
-      '20.2%',
-      '3.2%',
-      '−7.3 ms',
-    ],
-    [
-      'Wooting 80HE Frost',
-      'ZOWIE prototype',
-      '1.5 mm · RT 0.4 mm',
-      'Jul – Oct 2026',
-      '49,686',
-      '69.9%',
-      '28.5%',
-      '1.5%',
-      '−10.3 ms',
-    ],
-    [
-      'Wooting custom',
-      'ZOWIE prototype',
-      '0.7 mm · RT 0.4 mm',
-      'Nov – Dec 2026',
-      '20,401',
-      '61.9%',
-      '36.8%',
-      '1.3%',
-      '−12.7 ms',
-    ],
-  ]
-  main.innerHTML = `<section class="page"><div class="eyebrow">Pro settings</div><h1>donk’s counter-strafing</h1><p>Compare A/D timing across four keyboard setups. RT stands for Rapid Trigger.</p>${table(
-    ['Keyboard and mouse', 'Actuation', 'Period', ...columns],
-    gear.map(([keyboard, mouse, ...values]) => [
-      keyboard + '<small>' + mouse + '</small>',
-      ...values,
-    ]),
-  )}
- <p>Source · StrafeFinder’s December 2026 gear comparison. These are historical figures. Demo files do not identify keyboard hardware.</p>
- <h2>Your comparison</h2>${
-   history.length
-     ? table(
-         ['Match', 'Player', ...columns],
-         history.map((r) => [
-           mapName(r),
-           esc(r.Players[r.index].Name),
-           ...summary(stats(r.Players[r.index].Swaps)),
-         ]),
-       )
-     : '<p>Analyze a demo to compare your results with these setups.</p>'
- }<a href="#analyzer" class="primary">Analyze demo</a></section>`
-}
 function render() {
   const [page, id] = location.hash.slice(1).split('/')
   if (page === 'history') past()
-  else if (page === 'pros') pros()
   else if (page === 'sample') report(sample)
   else if (page === 'report') {
     const r = history.find((x) => x.id === Number(id))
     if (r) report(r)
     else past()
   } else home()
-  const active =
-    page === 'report' || page === 'history'
-      ? 'history'
-      : page === 'pros'
-        ? 'pros'
-        : 'analyzer'
+  const active = page === 'report' || page === 'history' ? 'history' : 'analyzer'
   document.querySelectorAll('nav a').forEach((el) => {
     const current = el.hash === '#' + active
     el.classList.toggle('active', current)

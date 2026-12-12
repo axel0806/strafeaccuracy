@@ -63,16 +63,4 @@ footer.wrap {
     width: 100%;
     justify-content: flex-start;
   }
-  .impact #impact-values {
-    padding: 0 6px;
-  }
-  .impact dt {
-    font-size: 12px;
-  }
-  .impact dd {
-    font-size: clamp(16px, 4.9vw, 23px);
-  }
-  .impact dl {
-    grid-template-columns: 1fr 1.6fr 1fr;
-  }
 }

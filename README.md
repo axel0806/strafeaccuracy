@@ -26,7 +26,7 @@ Open [127.0.0.1:5173](http://127.0.0.1:5173). Leave the terminal running while y
 
 StrafeAccuracy includes [OpenRating 1.0](https://github.com/axel0806/openrating/releases/tag/v1.0.0) in the executable. No separate installation, Python environment or account is required. The analyzer calculates movement and player scores in one local pass.
 
-In **Match impact**, switch between **All**, **T** and **CT** for the selected player. Rating estimates overall performance. Round Swing estimates the change in win probability credited to the player in percentage points per round. KAST is the percentage of rounds with a kill, assist, survival or traded death. A range appears when trade timing could change the result. These are [independent estimates](https://github.com/axel0806/openrating/blob/v1.0.0/SWING.md).
+In **Match impact**, compare the T and CT bars for each metric. Switch between **All**, **T** and **CT** to see the selected split and its round count. Rating estimates overall performance. Round Swing shows the average change in round win probability credited to the player, expressed as a signed percentage. A gain from 50% to 55% contributes +5% before credit is split between players. KAST is the percentage of rounds with a kill, assist, survival or traded death. A range appears when trade timing could change the result. These are [independent estimates](https://github.com/axel0806/openrating/blob/v1.0.0/SWING.md).
 
 Scoring requires every round and a stable 5v5 lineup. Other demos can still show movement results. Reanalyze older demos to add scores to History.
 
@@ -35,8 +35,9 @@ The footer shows the embedded version and checks the latest public GitHub releas
 ## Analyze a match
 
 1. Download a CS2 server replay that includes player commands, such as a compatible FACEIT demo. Drop a `.dem`, `.dem.zst` or `.dem.gz` file onto the analyzer. Compressed files work as-is.
-2. Select your player name. Use the direction controls above **Swap timing** to compare early and late switches.
-3. Check **Round breakdown** for changes during the match. **Export CSV** saves the selected player's round, direction, signed time in milliseconds and result for each swap.
+2. Select your player name. Use the direction controls in **Round breakdown** to compare A → D and D → A. Each column shows the share of perfect swaps, overlaps and gaps. Striped columns have no matching swaps.
+3. Select a round to inspect its timing distribution and individual swaps. Select the same round again or choose **All rounds** to reset. Expand the tables for exact values.
+4. **Export CSV** saves the selected player's round, direction, signed time in milliseconds and result for each swap.
 
 ### Reading the numbers
 
@@ -56,7 +57,6 @@ The **median** is the middle signed time across the selected swaps. The overlap 
 - The parser reads full and delta server commands at 64 commands per second. It uses fractional move times where available and command boundaries otherwise. These are replay inputs. They cannot establish a keyboard’s hardware latency or actuation settings.
 - A swap starts on A alone or D alone and ends on the opposite key alone. The parser ignores reversals longer than 250 ms, taps that return to the same direction, and transitions across missing commands. It excludes warmup, freeze time, dead players and time after a round ends.
 - Rifle metrics are estimates. An opening is a grounded AK or M4 shot following at least 500 ms without firing and with forward and back released. Movement above 80 units/s counts as running. Enemy rifle damage within two ticks in either event order counts as a hit. This approximation also includes shots outside duels.
-- The **Pro settings** view uses historical figures from the December 2026 [StrafeFinder](https://www.strafefinder.com/) gear comparison. The analyzer uses independent measurement rules. Percentages may differ between tools.
 
 </details>
 
