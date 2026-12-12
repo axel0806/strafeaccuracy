@@ -16,14 +16,49 @@
   box-sizing: border-box;
 }
 body {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(ellipse min(500px, 85vw) min(370px, 63vw) at var(--light), #ff5f001f, transparent 90%),
+    radial-gradient(ellipse 66% 670px at 6% 0, #26354d66, transparent 74%),
+    radial-gradient(ellipse 58% 520px at 84% 100%, #1c304959, transparent 82%),
+    var(--bg);
+  background-repeat: no-repeat;
+  --light: calc(50% + min(23vw, 317px)) 365px;
   color: #f7f7f9;
   font:
     15px/1.5 Inter,
     Arial,
     sans-serif;
   letter-spacing: -0.02em;
+}
+/* The contours repeat at their native aspect ratio. Keep the center quiet for text. */
+body::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 540px 430px at var(--light), #ff793044 20%, transparent 98%),
+    linear-gradient(110deg, #90afdc45, #8ca2c211 17%, #727d950a 40%, #b6c8df21 83%, #85a4d03a);
+  mask: url(terrain.svg) center top / 1440px 960px repeat;
+}
+body:has(.page) {
+  --light: 72% 95px;
+}
+@media (max-width: 760px) {
+  body { --light: 51% calc(350px + min(28vw, 135px)) }
+  body:has(.page) { --light: 93% 140px }
+  body::before {
+    mask-size: 960px 640px;
+    background:
+      radial-gradient(ellipse 87% 290px at var(--light), #ff813838, transparent),
+      linear-gradient(110deg, #94aed733, #94aed710 44%, #94aed732);
+  }
 }
 button,
 input,
@@ -78,7 +113,8 @@ a:hover {
   margin: auto;
 }
 header {
-  border-bottom: 1px solid #222428;
+  background: #0c0f13ed;
+  border-bottom: 1px solid #ffffff16;
 }
 header .wrap,
 nav,
@@ -168,7 +204,6 @@ select {
 .hero {
   position: relative;
   padding: 54px 0 38px;
-  isolation: isolate;
 }
 .intro {
   position: relative;
@@ -236,31 +271,55 @@ p {
   width: 56%;
   top: 3%;
   height: 94%;
+  container-type: inline-size;
   display: grid;
   place-items: center;
   z-index: -1;
   pointer-events: none;
 }
-.grid,
-.grid:after {
+.grid {
   position: absolute;
   inset: 0;
+  display: grid;
+  place-items: center;
+}
+.grid::before,
+.grid::after {
   content: '';
+  position: absolute;
+  pointer-events: none;
 }
-.grid {
+.grid::before {
+  inset: 0;
   background:
-    linear-gradient(#6f727835 1px, transparent 1px),
-    linear-gradient(90deg, #6f727835 1px, transparent 1px);
-  background-size: 43px 43px;
-  mask-image: radial-gradient(ellipse, #000 20%, transparent 73%);
+    radial-gradient(ellipse 20% 12% at 32% 85%, #f952003b, transparent),
+    radial-gradient(ellipse 20% 12% at 68% 72%, #f952003b, transparent),
+    radial-gradient(ellipse at 53% 66%, #f9510020, transparent 60%),
+    radial-gradient(circle, #efc8ae61 1px, transparent 1.2px) center / 23px 23px;
+  mask-image: radial-gradient(ellipse, #000 48%, transparent 73%);
 }
-.grid:after {
-  background: radial-gradient(ellipse at 50% 64%, #f9510019, transparent 63%);
+.grid::after {
+  height: min(100%, 80cqw);
+  aspect-ratio: 1;
+  background: url(dial.svg) center / contain no-repeat;
+  opacity: .88;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grid::after {
+    animation: calibrate 1s var(--settle);
+    transition: transform .75s var(--settle), opacity .35s;
+  }
+  .hero:has(#drop:is(:hover, :focus-within, .over)) .grid::after {
+    opacity: 1;
+    transform: rotate(12deg);
+  }
+  @keyframes calibrate {
+    from { transform: rotate(-24deg); opacity: 0 }
+  }
 }
 .art img {
   width: 100%;
-  mix-blend-mode: screen;
-  mask-image: radial-gradient(ellipse, #000 59%, transparent 80%);
+  mask: url(key-mask.svg) center / contain no-repeat;
   transform: translate(1%, 1%);
   animation: enter 0.7s both;
 }
@@ -387,6 +446,9 @@ h2 svg {
 }
 .more svg {
   width: 17px;
+}
+.panel {
+  box-shadow: inset 0 1px #ffffff04, 0 10px 32px #0002;
 }
 .panel,
 .scroll {
@@ -729,11 +791,21 @@ tbody tr:hover {
   background: #ffffff05;
 }
 .page .empty {
+  position: relative;
+  isolation: isolate;
   text-align: center;
   padding: clamp(40px, 7vw, 90px) 18px;
   background:
     radial-gradient(ellipse at 50% 0, #ff76380b, transparent 70%),
     linear-gradient(125deg,#181b20,#111419);
+}
+.empty::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 30%, #9ab0d82b);
+  mask: url(terrain.svg) center / 1152px 768px;
 }
 .empty > svg {
   color: var(--orange);
@@ -1151,8 +1223,10 @@ nav .active svg,
 .dashboard {
   display: grid;
   grid-template-columns: 37% 1fr;
-  background: linear-gradient(125deg, #181b20, #111419 85%);
-  border-color: #303238;
+  background:
+    radial-gradient(ellipse 58% 160% at 0 0, #29374777, transparent),
+    linear-gradient(125deg, #161a20, #101319 85%);
+  border-color: #ffffff20;
 }
 .overview {
   gap: clamp(20px, 2.1vw, 36px);
